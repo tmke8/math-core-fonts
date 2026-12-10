@@ -101,7 +101,15 @@ them, then `autoHint()`s everything it moved (equivalent to Hints > AutoHint in 
 verified to produce byte-identical CFF hint operators). A fifth step,
 `declare_default_variants()`, adds the U+FE00 half of the calligraphic variation
 sequences as `altuni` entries on the base glyphs — it takes no table either, deriving
-the letter set from the U+FE01 entries upstream already put on the `.alt` glyphs. Note
+the letter set from the U+FE01 entries upstream already put on the `.alt` glyphs. The
+last step, `mark_as_modified()`, writes the name-table records in `NAME_RECORDS`
+(version, unique ID, description, license, license URL), because the GUST Font License
+(LPPL 1.3c, clause 6) requires a modified version to identify itself as modified, say
+what changed and where the original is. The font is deliberately **not renamed**
+(renaming is only a request in the GUST license): do not touch name IDs 0, 1, 4, 6, 16
+or 17. When a patch is added, update the description in `NAME_RECORDS` and
+`NewCMMath-Book-MODIFICATIONS.txt`, which the workflow publishes next to the font with
+the license texts. Note
 that FontForge's `Glyph.transform` shifts the advance width along with the outline, so
 the local `translate()` helper restores it. It also leaves the MATH
 `TopAccentHorizontal` behind, so `center_horizontally()` sets it to the new ink midpoint,

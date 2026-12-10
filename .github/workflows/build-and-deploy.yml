@@ -67,9 +67,14 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: NewComputerModernMath
+          # The GUST Font License (LPPL) requires a modified font to say what has changed and
+          # where the original is, so the notice and the license go wherever the font goes.
           path: |
             NewComputerModernMath/NewCMMath-Book.otf
             NewComputerModernMath/NewCMMath-Book.woff2
+            NewComputerModernMath/NewCMMath-Book-MODIFICATIONS.txt
+            NewComputerModernMath/GUST-FONT-LICENSE.txt
+            NewComputerModernMath/lppl.txt
 
   build-noto:
     runs-on: ubuntu-latest
@@ -116,7 +121,7 @@ jobs:
       - name: Flatten directory structure
         run: |
           mkdir -p fonts
-          find site -type f \( -name '*.otf' -o -name '*.woff2' \) -exec cp {} fonts/ \;
+          find site -type f \( -name '*.otf' -o -name '*.woff2' -o -name '*.txt' \) -exec cp {} fonts/ \;
           ls -la fonts/
 
       - name: Upload Pages artifact

@@ -6,7 +6,8 @@ upstream lives here and is re-applied at build time by `build.py`. See the repo
 
 No patch alters a curve: they copy an existing outline onto another code point,
 translate an outline within glyph space, change an advance width, or declare a
-variation sequence that resolves to a glyph the font already has.
+variation sequence that resolves to a glyph the font already has. The last step marks
+the font as modified in its name table, as its license asks of a modified version.
 """
 
 # 1. Primes always big.
@@ -89,6 +90,39 @@ LOWERED = [
 CHANCERY_SELECTOR = 0xFE00   # \mathcal
 ROUNDHAND_SELECTOR = 0xFE01  # \mathscr
 
+# 6. Marking the font as modified.
+#
+# The font is under the GUST Font License, which is the LaTeX Project Public License
+# (LPPL 1.3c or later) plus a request, not a requirement, to rename derived fonts. The
+# names are kept, so that the patched font stays a drop-in replacement. What the LPPL
+# does require of a modified version (clause 6) is that it identifies itself as modified,
+# describes its changes or points to where they are described, and tells where the
+# original can be obtained. These name-table records do that; the family, full and
+# PostScript names (name IDs 1, 4, 6, 16, 17) and the copyright notice (ID 0) are left
+# as upstream has them. `{version}` is upstream's version, from the `.sfd`.
+CHANGES_URL = "https://github.com/tmke8/math-core-fonts#what-is-patched"
+ORIGINAL_URL = "https://ctan.org/pkg/newcomputermodern"
+NAME_RECORDS = {
+    # Upstream's own record says "4.0", left over from an old release.
+    "Version": "Version {version}; modified by math-core-fonts",
+    "UniqueID": "{version};math-core-fonts;NewCMMath-Book",
+    "Descriptor": (
+        "Modified version of New Computer Modern Math Book {version} by Antonis"
+        f" Tsolomitis ({ORIGINAL_URL}), patched by math-core-fonts for MathML in"
+        " browsers: the primes take the shapes of their script-size variants, breve and"
+        " caron those of the combining accents, some accents are centred or lowered in"
+        " their glyph boxes, and the U+FE00 variation sequences of the script capitals are"
+        f" declared. No outline is redrawn. Details: {CHANGES_URL}"
+    ),
+    "License": (
+        "This work is released under the GUST Font License (the LaTeX Project Public"
+        " License 1.3c or later, plus a request to rename derived fonts). This is a"
+        " modified version; see the description for the changes and for the original."
+    ),
+    "License URL": "https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt",
+}
+ENGLISH_US = "English (US)"
+
 
 def copy_outline(font, dest, src, copy_width):
     """Replace `dest`'s outline and hints with `src`'s, optionally its advance width too."""
@@ -148,6 +182,12 @@ def declare_default_variants(font, selector, alongside):
         glyph.altuni = (glyph.altuni or ()) + ((code_point, selector, 0),)
 
 
+def mark_as_modified(font):
+    """Replace or add the name-table records in `NAME_RECORDS`, in US English."""
+    for name_id, text in NAME_RECORDS.items():
+        font.appendSFNTName(ENGLISH_US, name_id, text.format(version=font.version))
+
+
 def apply_patches(font):
     for name in BIG_PRIMES:
         # The script-sized prime is narrower, so its width comes along.
@@ -168,6 +208,8 @@ def apply_patches(font):
         font[name].autoHint()
 
     declare_default_variants(font, CHANCERY_SELECTOR, alongside=ROUNDHAND_SELECTOR)
+
+    mark_as_modified(font)
 
 
 if __name__ == "__main__":

@@ -182,3 +182,11 @@ Each font requires different tooling, but they all follow the same general patte
 - **NewComputerModernMath** is released under the [GUST Font License](https://www.gust.org.pl/projects/e-foundry/licenses). See `GUST-FONT-LICENSE.txt` in its directory.
 
 As noted above, we do not modify any glyph shapes.
+
+The GUST Font License is the LaTeX Project Public License (LPPL, `lppl.txt`) plus a request, not a legal requirement, to rename derived fonts. We keep the names, so that the patched font can be used in place of the original. What the LPPL does require of a modified version is met as follows:
+
+- The font identifies itself as modified in its name table: its version string, unique ID, description, license and license URL (name IDs 5, 3, 10, 13 and 14) are set by `patches.py`. The family, full and PostScript names and the copyright notice stay as upstream has them.
+- The description in the font summarises the changes and gives the address of the original and of this README.
+- `NewCMMath-Book-MODIFICATIONS.txt` lists the changes and gives the address of the original. It is published together with the license texts and the font files.
+
+If you distribute the patched font yourself, include `NewCMMath-Book-MODIFICATIONS.txt` and `GUST-FONT-LICENSE.txt` with it.
